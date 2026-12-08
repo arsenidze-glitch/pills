@@ -1,91 +1,83 @@
 import useSWR, { mutate } from 'swr'
-import { getProduct, getVariant, type Product, type Variant } from '@/lib/products'
+import { MAX_LINE_QUANTITY } from '@/lib/order'
 
 export type CartLine = {
+  key: string
   productSlug: string
   variantId: string
   quantity: number
 }
 
-export type CartItem = {
-  key: string
+export type CartAddedDetail = {
+  productName: string
+  variantLabel: string
+  image: string
   quantity: number
-  product: Product
-  variant: Variant
-  lineTotal: number
 }
 
-export const MAX_QUANTITY = 10
+export const CART_ADDED_EVENT = 'pills:cart-added'
+
 const CART_KEY = 'pills-cart'
+const EMPTY_CART: CartLine[] = []
 
-export function getLineKey(line: Pick<CartLine, 'productSlug' | 'variantId'>) {
-  return `${line.productSlug}:${line.variantId}`
-}
+/**
+ * The cart lives in memory and is shared through SWR, so the header, product pages and
+ * checkout stay in sync. It resets on a full page reload until it is stored server-side.
+ */
+let cartLines: CartLine[] = EMPTY_CART
 
-export function clampQuantity(quantity: number) {
-  return Math.min(MAX_QUANTITY, Math.max(1, Math.trunc(quantity)))
+function readCart() {
+  return cartLines
 }
 
 export function useCartLines(): CartLine[] {
-  const { data } = useSWR<CartLine[]>(CART_KEY, null, { fallbackData: [] })
-  return data ?? []
+  const { data } = useSWR<CartLine[]>(CART_KEY, readCart, {
+    fallbackData: EMPTY_CART,
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    revalidateIfStale: false,
+  })
+  return data ?? EMPTY_CART
 }
 
-function updateCartLines(update: (lines: CartLine[]) => CartLine[]) {
-  return mutate<CartLine[]>(CART_KEY, (current = []) => update(current), {
-    revalidate: false,
-  })
+function commit(nextLines: CartLine[]) {
+  cartLines = nextLines
+  void mutate(CART_KEY, nextLines, { revalidate: false })
+}
+
+export function makeLineKey(productSlug: string, variantId: string) {
+  return `${productSlug}:${variantId}`
 }
 
 export function addCartLine(productSlug: string, variantId: string, quantity = 1) {
-  const key = getLineKey({ productSlug, variantId })
-  return updateCartLines((lines) => {
-    const exists = lines.some((line) => getLineKey(line) === key)
-    if (!exists) {
-      return [...lines, { productSlug, variantId, quantity: clampQuantity(quantity) }]
-    }
-    return lines.map((line) =>
-      getLineKey(line) === key
-        ? { ...line, quantity: clampQuantity(line.quantity + quantity) }
-        : line,
-    )
-  })
-}
+  const key = makeLineKey(productSlug, variantId)
+  const existing = cartLines.find((line) => line.key === key)
+  const nextQuantity = Math.min((existing?.quantity ?? 0) + quantity, MAX_LINE_QUANTITY)
 
-export function setCartLineQuantity(key: string, quantity: number) {
-  return updateCartLines((lines) =>
-    lines.map((line) =>
-      getLineKey(line) === key ? { ...line, quantity: clampQuantity(quantity) } : line,
-    ),
+  commit(
+    existing
+      ? cartLines.map((line) => (line.key === key ? { ...line, quantity: nextQuantity } : line))
+      : [...cartLines, { key, productSlug, variantId, quantity: nextQuantity }],
   )
 }
 
+export function setCartLineQuantity(key: string, quantity: number) {
+  const clamped = Math.min(Math.max(quantity, 1), MAX_LINE_QUANTITY)
+  commit(cartLines.map((line) => (line.key === key ? { ...line, quantity: clamped } : line)))
+}
+
 export function removeCartLine(key: string) {
-  return updateCartLines((lines) => lines.filter((line) => getLineKey(line) !== key))
+  commit(cartLines.filter((line) => line.key !== key))
 }
 
 export function clearCart() {
-  return updateCartLines(() => [])
-}
-
-export function resolveCartItems(lines: CartLine[]): CartItem[] {
-  return lines.flatMap((line) => {
-    const product = getProduct(line.productSlug)
-    const variant = product && getVariant(product, line.variantId)
-    if (!product || !variant) return []
-
-    return [
-      {
-        key: getLineKey(line),
-        quantity: line.quantity,
-        product,
-        variant,
-        lineTotal: variant.price * line.quantity,
-      },
-    ]
-  })
+  commit(EMPTY_CART)
 }
 
 export function getCartCount(lines: CartLine[]) {
   return lines.reduce((sum, line) => sum + line.quantity, 0)
+}
+
+export function announceCartAdded(detail: CartAddedDetail) {
+  window.dispatchEvent(new CustomEvent<CartAddedDetail>(CART_ADDED_EVENT, { detail }))
 }

@@ -1,23 +1,32 @@
 'use client'
 
 import { Check, ShoppingBag } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { addCartLine } from '@/lib/cart'
+import { type MouseEvent, useEffect, useState } from 'react'
+import { addCartLine, announceCartAdded } from '@/lib/cart'
+import { flyToCart } from '@/lib/fly-to-cart'
 import { compactPrimaryButton, primaryButton } from '@/lib/styles'
 import { cn } from '@/lib/utils'
 
 type AddToCartButtonProps = {
   productSlug: string
   variantId: string
+  productName: string
+  variantLabel: string
+  image: string
   quantity?: number
   disabled?: boolean
   size?: 'compact' | 'large'
   className?: string
 }
 
+const CONFIRMATION_MS = 1600
+
 export function AddToCartButton({
   productSlug,
   variantId,
+  productName,
+  variantLabel,
+  image,
   quantity = 1,
   disabled = false,
   size = 'compact',
@@ -27,12 +36,15 @@ export function AddToCartButton({
 
   useEffect(() => {
     if (!justAdded) return
-    const timer = window.setTimeout(() => setJustAdded(false), 1600)
+    const timer = window.setTimeout(() => setJustAdded(false), CONFIRMATION_MS)
     return () => window.clearTimeout(timer)
   }, [justAdded])
 
-  function handleAdd() {
+  function handleAdd(event: MouseEvent<HTMLButtonElement>) {
     addCartLine(productSlug, variantId, quantity)
+    const scope = event.currentTarget.closest<HTMLElement>('[data-product-card]') ?? document.body
+    flyToCart(scope.querySelector<HTMLElement>('[data-product-media]'))
+    announceCartAdded({ productName, variantLabel, image, quantity })
     setJustAdded(true)
   }
 
@@ -45,11 +57,7 @@ export function AddToCartButton({
       disabled={disabled}
       className={cn(size === 'large' ? primaryButton : compactPrimaryButton, 'w-full sm:w-auto', className)}
     >
-      {justAdded ? (
-        <Check className="size-4" aria-hidden="true" />
-      ) : (
-        <ShoppingBag className="size-4" aria-hidden="true" />
-      )}
+      {justAdded ? <Check className="size-4" aria-hidden="true" /> : <ShoppingBag className="size-4" aria-hidden="true" />}
       {label}
     </button>
   )

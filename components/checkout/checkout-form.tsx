@@ -1,68 +1,22 @@
-'use client'
-
-import { useId, type FormEvent, type InputHTMLAttributes } from 'react'
-import {
-  deliveryOptions,
-  getDeliveryCost,
-  getDeliveryOption,
-  paymentOptions,
-  type DeliveryId,
-  type PaymentId,
-} from '@/lib/checkout'
-import { formatUAH } from '@/lib/products'
+import { useId, type ReactNode } from 'react'
+import { deliveryOptions, paymentOptions, getDeliveryOption, type DeliveryId, type PaymentId } from '@/lib/checkout'
+import { formatPrice } from '@/lib/format'
+import type { CheckoutFieldErrors, CheckoutFields, TextFieldName } from '@/lib/order'
 import { cn } from '@/lib/utils'
 
 type CheckoutFormProps = {
-  subtotal: number
-  deliveryId: DeliveryId
-  paymentId: PaymentId
+  fields: CheckoutFields
+  errors: CheckoutFieldErrors
+  onTextChange: (name: TextFieldName, value: string) => void
   onDeliveryChange: (id: DeliveryId) => void
   onPaymentChange: (id: PaymentId) => void
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void
+  onConsentChange: (checked: boolean) => void
 }
 
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
-  label: string
-  hint?: string
-  className?: string
-}
-
-function Field({ label, hint, className, ...inputProps }: FieldProps) {
-  const id = useId()
-  const hintId = `${id}-hint`
-
+function FormSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-        {inputProps.required && (
-          <span className="text-destructive" aria-hidden="true">
-            {' *'}
-          </span>
-        )}
-      </label>
-      <input
-        id={id}
-        aria-describedby={hint ? hintId : undefined}
-        className="h-12 rounded-2xl border border-input bg-card px-4 text-base placeholder:text-muted-foreground focus:border-primary focus:ring-3 focus:ring-ring/25 focus:outline-none"
-        {...inputProps}
-      />
-      {hint && (
-        <p id={hintId} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      )}
-    </div>
-  )
-}
-
-function FormSection({ step, title, children }: { step: string; title: string; children: React.ReactNode }) {
-  return (
-    <section className="flex flex-col gap-5">
-      <h2 className="flex items-center gap-3 font-display text-xl font-bold">
-        <span className="flex size-8 items-center justify-center rounded-full bg-secondary text-sm text-primary tabular-nums">
-          {step}
-        </span>
+    <section aria-labelledby={id} className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-6 sm:p-8">
+      <h2 id={id} className="font-display text-xl font-bold text-foreground">
         {title}
       </h2>
       {children}
@@ -70,146 +24,288 @@ function FormSection({ step, title, children }: { step: string; title: string; c
   )
 }
 
-function ChoiceCard({
-  name,
-  value,
-  checked,
-  onChange,
-  title,
-  description,
-  trailing,
-}: {
-  name: string
+type TextFieldProps = {
+  name: TextFieldName
+  label: string
   value: string
-  checked: boolean
-  onChange: () => void
-  title: string
-  description: string
-  trailing?: string
-}) {
+  error?: string
+  onChange: (name: TextFieldName, value: string) => void
+  type?: string
+  autoComplete?: string
+  required?: boolean
+  placeholder?: string
+  hint?: string
+  multiline?: boolean
+}
+
+function TextField({
+  name,
+  label,
+  value,
+  error,
+  onChange,
+  type = 'text',
+  autoComplete,
+  required = false,
+  placeholder,
+  hint,
+  multiline = false,
+}: TextFieldProps) {
+  const id = useId()
+  const errorId = `${id}-error`
+  const hintId = `${id}-hint`
+  const describedBy = [error ? errorId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined
+  const className = cn(
+    'rounded-xl border bg-background px-4 text-base text-foreground placeholder:text-muted-foreground focus:ring-3 focus:outline-none',
+    multiline ? 'py-3' : 'h-12',
+    error ? 'border-destructive focus:ring-destructive/25' : 'border-border focus:border-primary focus:ring-ring/25',
+  )
+
   return (
-    <label className="flex cursor-pointer items-start gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/60 has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40">
-      <input
-        type="radio"
-        name={name}
-        value={value}
-        checked={checked}
-        onChange={onChange}
-        className="mt-1 size-4 accent-primary"
-      />
-      <span className="flex flex-1 flex-col gap-0.5">
-        <span className="font-semibold">{title}</span>
-        <span className="text-sm text-muted-foreground">{description}</span>
-      </span>
-      {trailing && <span className="shrink-0 text-sm font-semibold tabular-nums">{trailing}</span>}
-    </label>
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-sm font-semibold text-foreground">
+        {label}
+        {required && (
+          <span aria-hidden="true" className="text-destructive">
+            {' '}
+            *
+          </span>
+        )}
+      </label>
+      {multiline ? (
+        <textarea
+          id={id}
+          name={name}
+          value={value}
+          rows={3}
+          maxLength={300}
+          placeholder={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          onChange={(event) => onChange(name, event.target.value)}
+          className={className}
+        />
+      ) : (
+        <input
+          id={id}
+          name={name}
+          type={type}
+          value={value}
+          autoComplete={autoComplete}
+          required={required}
+          placeholder={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          onChange={(event) => onChange(name, event.target.value)}
+          className={className}
+        />
+      )}
+      {hint && (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
   )
 }
 
+function optionPriceLabel(price: number) {
+  return price === 0 ? 'Безкоштовно' : formatPrice(price)
+}
+
 export function CheckoutForm({
-  subtotal,
-  deliveryId,
-  paymentId,
+  fields,
+  errors,
+  onTextChange,
   onDeliveryChange,
   onPaymentChange,
-  onSubmit,
+  onConsentChange,
 }: CheckoutFormProps) {
-  const selectedDelivery = getDeliveryOption(deliveryId)
-  const addressLabel =
-    deliveryId === 'np-courier' ? 'Вулиця, будинок, квартира' : 'Номер відділення'
+  const delivery = getDeliveryOption(fields.deliveryId)
 
   return (
-    <form id="checkout-form" onSubmit={onSubmit} className="flex flex-col gap-10">
-      <p className="text-sm text-muted-foreground">Поля, позначені зірочкою, обов’язкові.</p>
-
-      <FormSection step="1" title="Контакти">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Ім’я та прізвище" name="name" autoComplete="name" required />
-          <Field
-            label="Телефон"
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            pattern="[+0-9 \(\)\-]{10,19}"
-            title="Наприклад, +380 67 123 45 67"
-            hint="Для підтвердження замовлення"
+    <div className="flex min-w-0 flex-col gap-6">
+      <FormSection id="contacts-title" title="Контакти">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField
+            name="firstName"
+            label="Ім’я"
+            value={fields.firstName}
+            error={errors.firstName}
+            onChange={onTextChange}
+            autoComplete="given-name"
             required
           />
-          <Field
-            label="Email"
+          <TextField
+            name="lastName"
+            label="Прізвище"
+            value={fields.lastName}
+            error={errors.lastName}
+            onChange={onTextChange}
+            autoComplete="family-name"
+            required
+          />
+          <TextField
+            name="phone"
+            label="Телефон"
+            type="tel"
+            value={fields.phone}
+            error={errors.phone}
+            onChange={onTextChange}
+            autoComplete="tel"
+            placeholder="+380 67 123 45 67"
+            required
+          />
+          <TextField
             name="email"
+            label="Email"
             type="email"
+            value={fields.email}
+            error={errors.email}
+            onChange={onTextChange}
             autoComplete="email"
-            hint="Надішлемо чек і статус замовлення"
-            className="sm:col-span-2"
+            hint="Необов’язково. Надішлемо чек і статус доставки."
           />
         </div>
       </FormSection>
 
-      <FormSection step="2" title="Доставка">
-        <div className="flex flex-col gap-3">
+      <FormSection id="delivery-title" title="Доставка">
+        <fieldset className="flex flex-col gap-3">
+          <legend className="sr-only">Спосіб доставки</legend>
           {deliveryOptions.map((option) => {
-            const cost = getDeliveryCost(option, subtotal)
+            const isChecked = fields.deliveryId === option.id
             return (
-              <ChoiceCard
+              <label
                 key={option.id}
-                name="delivery"
-                value={option.id}
-                checked={deliveryId === option.id}
-                onChange={() => onDeliveryChange(option.id)}
-                title={option.label}
-                description={option.description}
-                trailing={cost === 0 ? 'Безкоштовно' : formatUAH(cost)}
-              />
+                className={cn(
+                  'flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40',
+                  isChecked ? 'border-primary bg-secondary' : 'border-border hover:border-primary/60',
+                )}
+              >
+                <input
+                  type="radio"
+                  name="deliveryId"
+                  value={option.id}
+                  checked={isChecked}
+                  onChange={() => onDeliveryChange(option.id)}
+                  className="mt-1 size-4 accent-primary"
+                />
+                <span className="flex flex-1 flex-col gap-1">
+                  <span className="flex items-center justify-between gap-3 font-semibold text-foreground">
+                    {option.label}
+                    <span className="text-sm tabular-nums">{optionPriceLabel(option.price)}</span>
+                  </span>
+                  <span className="text-sm text-muted-foreground">{option.description}</span>
+                </span>
+              </label>
             )
           })}
-        </div>
+        </fieldset>
 
-        {selectedDelivery.needsAddress && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Місто" name="city" autoComplete="address-level2" required />
-            <Field label={addressLabel} name="address" autoComplete="street-address" required />
+        {delivery.needsAddress && (
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TextField
+              name="city"
+              label="Населений пункт"
+              value={fields.city}
+              error={errors.city}
+              onChange={onTextChange}
+              autoComplete="address-level2"
+              required
+            />
+            <TextField
+              name="address"
+              label="Відділення або адреса"
+              value={fields.address}
+              error={errors.address}
+              onChange={onTextChange}
+              autoComplete="street-address"
+              placeholder="Відділення №12 або вулиця, будинок, квартира"
+              required
+            />
           </div>
         )}
       </FormSection>
 
-      <FormSection step="3" title="Оплата">
-        <div className="flex flex-col gap-3">
-          {paymentOptions.map((option) => (
-            <ChoiceCard
-              key={option.id}
-              name="payment"
-              value={option.id}
-              checked={paymentId === option.id}
-              onChange={() => onPaymentChange(option.id)}
-              title={option.label}
-              description={option.description}
-              trailing={option.fee > 0 ? `+${formatUAH(option.fee)}` : 'Без комісії'}
-            />
-          ))}
-        </div>
+      <FormSection id="payment-title" title="Оплата">
+        <fieldset className="flex flex-col gap-3">
+          <legend className="sr-only">Спосіб оплати</legend>
+          {paymentOptions.map((option) => {
+            const isChecked = fields.paymentId === option.id
+            return (
+              <label
+                key={option.id}
+                className={cn(
+                  'flex cursor-pointer items-start gap-4 rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40',
+                  isChecked ? 'border-primary bg-secondary' : 'border-border hover:border-primary/60',
+                )}
+              >
+                <input
+                  type="radio"
+                  name="paymentId"
+                  value={option.id}
+                  checked={isChecked}
+                  onChange={() => onPaymentChange(option.id)}
+                  className="mt-1 size-4 accent-primary"
+                />
+                <span className="flex flex-1 flex-col gap-1">
+                  <span className="flex items-center justify-between gap-3 font-semibold text-foreground">
+                    {option.label}
+                    {option.fee > 0 && <span className="text-sm tabular-nums">+{formatPrice(option.fee)}</span>}
+                  </span>
+                  <span className="text-sm text-muted-foreground">{option.description}</span>
+                </span>
+              </label>
+            )
+          })}
+        </fieldset>
       </FormSection>
 
-      <FormSection step="4" title="Коментар">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="order-comment" className="text-sm font-medium">
-            Коментар до замовлення <span className="text-muted-foreground">(необов’язково)</span>
-          </label>
-          <textarea
-            id="order-comment"
-            name="comment"
-            rows={3}
-            className="rounded-2xl border border-input bg-card px-4 py-3 text-base placeholder:text-muted-foreground focus:border-primary focus:ring-3 focus:ring-ring/25 focus:outline-none"
-            placeholder="Наприклад, зручний час для дзвінка"
+      <FormSection id="extras-title" title="Коментар і промокод">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField
+            name="promo"
+            label="Промокод"
+            value={fields.promo}
+            onChange={onTextChange}
+            placeholder="Наприклад, PILLS10"
           />
         </div>
+        <TextField
+          name="comment"
+          label="Коментар до замовлення"
+          value={fields.comment}
+          error={errors.comment}
+          onChange={onTextChange}
+          placeholder="Побажання для курʼєра або фармацевта"
+          multiline
+        />
+        <div className="flex flex-col gap-2">
+          <label className="flex items-start gap-3 text-sm text-foreground">
+            <input
+              type="checkbox"
+              name="consent"
+              value="on"
+              checked={fields.consent}
+              onChange={(event) => onConsentChange(event.target.checked)}
+              aria-invalid={errors.consent ? true : undefined}
+              aria-describedby={errors.consent ? 'consent-error' : undefined}
+              className="mt-0.5 size-4 shrink-0 accent-primary"
+            />
+            <span>Погоджуюся на обробку персональних даних для оформлення замовлення.</span>
+          </label>
+          {errors.consent && (
+            <p id="consent-error" className="text-sm text-destructive">
+              {errors.consent}
+            </p>
+          )}
+        </div>
       </FormSection>
-
-      <label className="flex items-start gap-3 text-sm text-muted-foreground">
-        <input name="consent" type="checkbox" required className="mt-0.5 size-4 accent-primary" />
-        <span>Погоджуюсь з обробкою персональних даних і правилами доставки.</span>
-      </label>
-    </form>
+    </div>
   )
 }

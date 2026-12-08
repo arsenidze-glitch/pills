@@ -1,407 +1,484 @@
-import { Baby, HeartPulse, Leaf, Pill, type LucideIcon } from 'lucide-react'
+import type { Product } from '@/lib/types'
 
-export type CategorySlug = 'liky' | 'bady' | 'medtekhnika' | 'dytiachi'
-
-export type ProductForm = 'Таблетки' | 'Капсули' | 'Краплі' | 'Сироп' | 'Пристрій'
-
-export type ProductKind = 'medicine' | 'supplement' | 'device'
-
-export type Variant = {
-  id: string
-  label: string
-  price: number
-  oldPrice?: number
-  inStock: boolean
-}
-
-export type Spec = { label: string; value: string }
-
-export type Product = {
-  slug: string
-  name: string
-  brand: string
-  category: CategorySlug
-  kind: ProductKind
-  form: ProductForm
-  image: string
-  summary: string
-  description: string
-  usage: string
-  contraindications: string
-  badges: string[]
-  variantLabel: string
-  variants: Variant[]
-  prescriptionRequired: boolean
-  specs: Spec[]
-  popularity: number
-  addedAt: string
-}
-
-export type Review = {
-  id: string
-  productSlug: string
-  author: string
-  date: string
-  rating: number
-  title: string
-  text: string
-  verifiedPurchase: boolean
-}
-
-export type Category = {
-  slug: CategorySlug
-  title: string
-  description: string
-  icon: LucideIcon
-}
-
-export const categories: Category[] = [
-  {
-    slug: 'liky',
-    title: 'Ліки',
-    description: 'Безрецептурні препарати для щоденних потреб',
-    icon: Pill,
-  },
-  {
-    slug: 'bady',
-    title: 'БАДи та вітаміни',
-    description: 'Омега-3, магній, вітамін D і щоденна підтримка',
-    icon: Leaf,
-  },
-  {
-    slug: 'medtekhnika',
-    title: 'Медтехніка',
-    description: 'Тонометри, термометри та контроль вдома',
-    icon: HeartPulse,
-  },
-  {
-    slug: 'dytiachi',
-    title: 'Для дітей',
-    description: 'Засоби для малюків і школярів',
-    icon: Baby,
-  },
-]
-
+/** Demo catalog. Replace with the real inventory source before launch. */
 export const products: Product[] = [
+  {
+    slug: 'ibuprofen-200',
+    name: 'Ібупрофен 200 мг, таблетки',
+    brandSlug: 'medline',
+    category: 'liky',
+    form: 'Таблетки',
+    summary: 'Знеболювальний і жарознижувальний засіб у таблетках, вкритих оболонкою.',
+    variantAxis: 'Упаковка',
+    variants: [
+      { id: '10-tab', label: '10 таблеток', price: 45, inStock: true },
+      { id: '20-tab', label: '20 таблеток', price: 78, oldPrice: 90, inStock: true },
+    ],
+    images: ['/images/ibuprofen.png', '/images/gallery/ibuprofen-2.png', '/images/gallery/ibuprofen-3.png'],
+    badges: ['Без рецепта'],
+    specs: [
+      { label: 'Діюча речовина', value: 'Ібупрофен' },
+      { label: 'Дозування', value: '200 мг' },
+      { label: 'Форма випуску', value: 'Таблетки, вкриті оболонкою' },
+      { label: 'Рецепт', value: 'Не потрібен' },
+      { label: 'Вік', value: 'Від 12 років' },
+    ],
+    description: [
+      {
+        heading: 'Про препарат',
+        paragraphs: [
+          'Ібупрофен зменшує біль помірної інтенсивності та знижує температуру. Підходить для короткочасного застосування при головному або зубному болю та болях у м’язах.',
+        ],
+      },
+      {
+        heading: 'Спосіб застосування',
+        bullets: [
+          'Дорослим зазвичай по 200–400 мг (1–2 таблетки) до 3 разів на добу.',
+          'Запивати достатньою кількістю води, після їжі.',
+          'Не перевищувати максимальну добову дозу з інструкції.',
+        ],
+      },
+      {
+        heading: 'Застереження',
+        bullets: [
+          'Не застосовувати при виразковій хворобі шлунка в стадії загострення.',
+          'Перед застосуванням проконсультуйтеся з лікарем або фармацевтом, якщо ви вагітні чи маєте хронічні захворювання.',
+        ],
+      },
+    ],
+    popularity: 88,
+    addedAt: '2026-02-10',
+  },
+  {
+    slug: 'sprey-dlia-horla',
+    name: 'Спрей для горла з прополісом',
+    brandSlug: 'medline',
+    category: 'liky',
+    form: 'Спрей',
+    summary: 'Пом’якшує подразнене горло під час застуди. Зі смаком меду та лимона.',
+    variantAxis: 'Об’єм',
+    variants: [
+      { id: 'thr-30', label: '30 мл', price: 129, inStock: true },
+      { id: 'thr-50', label: '50 мл', price: 189, oldPrice: 210, inStock: true },
+    ],
+    images: ['/images/throat-spray.png', '/images/gallery/throat-spray-2.png', '/images/gallery/throat-spray-3.png'],
+    badges: ['Без рецепта'],
+    specs: [
+      { label: 'Основна дія', value: 'Зволоження та заспокоєння слизової' },
+      { label: 'Форма випуску', value: 'Спрей' },
+      { label: 'Вік', value: 'Від 3 років' },
+      { label: 'Рецепт', value: 'Не потрібен' },
+    ],
+    description: [
+      {
+        heading: 'Про продукт',
+        paragraphs: [
+          'Спрей наноситься безпосередньо на слизову горла і допомагає зменшити дискомфорт під час застуди. Має приємний смак, тому його легко застосовувати і дітям.',
+        ],
+      },
+      {
+        heading: 'Спосіб застосування',
+        bullets: [
+          'Дорослим і дітям від 3 років — 2–3 впорскування до 4 разів на добу.',
+          'Не ковтати одразу після застосування.',
+        ],
+      },
+      {
+        heading: 'Застереження',
+        bullets: [
+          'Не застосовувати при алергії на компоненти складу.',
+          'Якщо симптоми не минають протягом 3 днів, зверніться до лікаря.',
+        ],
+      },
+    ],
+    popularity: 74,
+    addedAt: '2026-03-02',
+  },
+  {
+    slug: 'antyalerhichni-tabletky',
+    name: 'Антиалергічні таблетки 10 мг',
+    brandSlug: 'medline',
+    category: 'liky',
+    form: 'Таблетки',
+    summary: 'Полегшують симптоми сезонної алергії: нежить, сверблячку та сльозотечу.',
+    variantAxis: 'Упаковка',
+    variants: [
+      { id: 'al-7', label: '7 таблеток', price: 89, inStock: true },
+      { id: 'al-14', label: '14 таблеток', price: 139, inStock: false },
+    ],
+    images: [
+      '/images/allergy-tablets.png',
+      '/images/gallery/allergy-tablets-2.png',
+      '/images/gallery/allergy-tablets-3.png',
+    ],
+    badges: ['Без рецепта'],
+    specs: [
+      { label: 'Діюча речовина', value: 'Цетиризин' },
+      { label: 'Дозування', value: '10 мг' },
+      { label: 'Тривалість дії', value: 'До 24 годин' },
+      { label: 'Вік', value: 'Від 6 років' },
+      { label: 'Рецепт', value: 'Не потрібен' },
+    ],
+    description: [
+      {
+        heading: 'Про препарат',
+        paragraphs: [
+          'Антигістамінний засіб тривалої дії. Зменшує прояви алергії без необхідності приймати препарат кілька разів на день.',
+        ],
+      },
+      {
+        heading: 'Спосіб застосування',
+        bullets: ['Дорослим і дітям від 6 років — 1 таблетка на добу, незалежно від прийому їжі.'],
+      },
+      {
+        heading: 'Застереження',
+        bullets: [
+          'Може викликати сонливість. Не керуйте автомобілем у перші дні прийому.',
+          'Не поєднуйте з алкоголем.',
+        ],
+      },
+    ],
+    popularity: 60,
+    addedAt: '2026-01-20',
+  },
   {
     slug: 'omega-3-1000',
     name: 'Омега-3 1000 мг',
-    brand: 'NordLife',
+    brandSlug: 'nordlife',
     category: 'bady',
-    kind: 'supplement',
     form: 'Капсули',
-    image: '/images/omega-3.png',
     summary: 'Риб’ячий жир з EPA та DHA для серця, судин і концентрації.',
-    description:
-      'Омега-3 у м’яких капсулах з високим вмістом EPA та DHA. Підтримує нормальну роботу серцево-судинної системи та здоров’я мозку. Капсули без запаху, зручні для щоденного прийому.',
-    usage: 'Приймати по 1 капсулі 1 раз на день під час їжі, запивши водою.',
-    contraindications:
-      'Індивідуальна непереносимість компонентів. Перед застосуванням проконсультуйтеся з лікарем.',
-    badges: ['Хіт продажів'],
-    variantLabel: 'Упаковка',
+    variantAxis: 'Упаковка',
     variants: [
-      { id: '30', label: '30 капсул', price: 540, oldPrice: 620, inStock: true },
-      { id: '60', label: '60 капсул', price: 960, inStock: true },
-      { id: '120', label: '120 капсул', price: 1690, oldPrice: 1890, inStock: true },
+      { id: 'om-30', label: '30 капсул', price: 540, oldPrice: 620, inStock: true },
+      { id: 'om-60', label: '60 капсул', price: 990, inStock: true },
+      { id: 'om-120', label: '120 капсул', price: 1790, oldPrice: 1990, inStock: true },
     ],
-    prescriptionRequired: false,
+    images: ['/images/omega-3.png', '/images/gallery/omega-3-2.png', '/images/gallery/omega-3-3.png'],
+    badges: ['Хіт продажів'],
     specs: [
+      { label: 'Активні речовини', value: 'Омега-3 (EPA + DHA)' },
+      { label: 'Вміст в одній капсулі', value: '1000 мг' },
       { label: 'Форма випуску', value: 'М’які капсули' },
-      { label: 'EPA + DHA', value: '600 мг у 2 капсулах' },
-      { label: 'Порція', value: '1 капсула' },
-      { label: 'Рекомендований прийом', value: '1 раз на день' },
-      { label: 'Упаковка', value: '30, 60 або 120 капсул' },
+      { label: 'Тип', value: 'Харчова добавка' },
     ],
-    popularity: 98,
-    addedAt: '2026-02-10',
+    description: [
+      {
+        heading: 'Про продукт',
+        paragraphs: [
+          'Харчова добавка з риб’ячим жиром, який містить жирні кислоти EPA та DHA. Підтримує роботу серця та судин і входить до щоденного раціону.',
+          'Харчова добавка не є лікарським засобом.',
+        ],
+      },
+      {
+        heading: 'Спосіб застосування',
+        bullets: ['1 капсула 1–2 рази на день під час їжі, запиваючи водою.'],
+      },
+      {
+        heading: 'Зберігання',
+        bullets: ['Зберігати в сухому місці при температурі не вище 25 °C, недоступно для дітей.'],
+      },
+    ],
+    popularity: 95,
+    addedAt: '2025-11-12',
   },
   {
     slug: 'vitamin-d3-krapli',
     name: 'Вітамін D3 2000 МО, краплі',
-    brand: 'SunDrop',
+    brandSlug: 'nordlife',
     category: 'bady',
-    kind: 'supplement',
     form: 'Краплі',
-    image: '/images/vitamin-d3.png',
-    summary: 'Холекальциферол у олії для кісток, імунітету та настрою.',
-    description:
-      'Вітамін D3 у зручній краплинній формі з олією середніх ланцюгів для кращого засвоєння. Один дозатор — один щоденний прийом.',
-    usage: 'Дорослим — 1 крапля-доза (2000 МО) щодня, під час їжі.',
-    contraindications:
-      'Гіперкальціємія, підвищена чутливість до компонентів. Консультація лікаря обов’язкова при прийомі інших вітамінів D.',
-    badges: ['Новинка'],
-    variantLabel: 'Об’єм',
+    summary: 'Підтримує кістки, імунітет і настрій у зимові місяці.',
+    variantAxis: 'Об’єм',
     variants: [
-      { id: '10ml', label: '10 мл', price: 395, inStock: true },
-      { id: '20ml', label: '20 мл', price: 640, oldPrice: 710, inStock: false },
+      { id: 'd3-10', label: '10 мл', price: 260, inStock: true },
+      { id: 'd3-20', label: '20 мл', price: 410, oldPrice: 440, inStock: true },
     ],
-    prescriptionRequired: false,
+    images: ['/images/vitamin-d3.png', '/images/gallery/vitamin-d3-2.png', '/images/gallery/vitamin-d3-3.png'],
+    badges: ['Без цукру'],
     specs: [
-      { label: 'Форма випуску', value: 'Олійні краплі' },
-      { label: 'Доза', value: '2000 МО в 1 краплі' },
-      { label: 'Основа', value: 'Олія середніх ланцюгів' },
-      { label: 'Для кого', value: 'Дорослі' },
+      { label: 'Активна речовина', value: 'Холекальциферол (D3)' },
+      { label: 'Дозування', value: '2000 МО на 1 краплю' },
+      { label: 'Форма випуску', value: 'Краплі для внутрішнього застосування' },
+      { label: 'Тип', value: 'Харчова добавка' },
     ],
-    popularity: 84,
-    addedAt: '2026-03-02',
+    description: [
+      {
+        heading: 'Про продукт',
+        paragraphs: [
+          'Вітамін D3 потрібен організму для засвоєння кальцію. У період з жовтня по березень, коли сонячного світла мало, його запас часто стає недостатнім.',
+          'Харчова добавка не є лікарським засобом.',
+        ],
+      },
+      {
+        heading: 'Спосіб застосування',
+        bullets: ['Дорослим — 1 крапля щодня під час їжі. Точну дозу уточніть у лікаря.'],
+      },
+    ],
+    popularity: 80,
+    addedAt: '2026-02-25',
   },
   {
-    slug: 'magnesium-b6',
-    name: 'Магній B6 forte',
-    brand: 'CalmCore',
+    slug: 'magnii-b6-forte',
+    name: 'Магній + B6 Forte',
+    brandSlug: 'nordlife',
     category: 'bady',
-    kind: 'supplement',
     form: 'Таблетки',
-    image: '/images/magnesium-b6.png',
-    summary: 'Магній цитрат з вітаміном B6 для нервової системи та м’язів.',
-    description:
-      'Поєднання магнію цитрату та вітаміну B6, яке сприяє нормальному функціонуванню нервової системи та зменшенню втоми.',
-    usage: 'Дорослим — по 1–2 таблетки на день під час їжі.',
-    contraindications:
-      'Ниркова недостатність, вагітність і лактація — лише за рекомендацією лікаря.',
-    badges: ['Вигідна ціна'],
-    variantLabel: 'Упаковка',
+    summary: 'Магній і вітамін B6 для нервової системи та м’язів.',
+    variantAxis: 'Упаковка',
     variants: [
-      { id: '60', label: '60 таблеток', price: 389, oldPrice: 450, inStock: false },
-      { id: '120', label: '120 таблеток', price: 689, inStock: false },
+      { id: 'mg-30', label: '30 таблеток', price: 310, inStock: true },
+      { id: 'mg-60', label: '60 таблеток', price: 540, oldPrice: 580, inStock: true },
     ],
-    prescriptionRequired: false,
+    images: ['/images/magnesium-b6.png', '/images/gallery/magnesium-b6-2.png', '/images/gallery/magnesium-b6-3.png'],
+    badges: ['Новинка'],
     specs: [
+      { label: 'Активні речовини', value: 'Магній, вітамін B6' },
       { label: 'Форма випуску', value: 'Таблетки, вкриті оболонкою' },
-      { label: 'Магній', value: '375 мг (цитрат)' },
-      { label: 'Вітамін B6', value: '10 мг' },
-      { label: 'Порція', value: '1–2 таблетки' },
+      { label: 'Тип', value: 'Харчова добавка' },
     ],
-    popularity: 71,
-    addedAt: '2025-11-18',
-  },
-  {
-    slug: 'ibuprofen-200',
-    name: 'Ібупрофен 200 мг',
-    brand: 'MedLine',
-    category: 'liky',
-    kind: 'medicine',
-    form: 'Таблетки',
-    image: '/images/ibuprofen.png',
-    summary: 'Знеболювальне та жарознижувальне засіб у таблетках, без рецепта.',
-    description:
-      'Нестероїдний протизапальний засіб для полегшення болю помірної інтенсивності (головний біль, зубний біль, м’язовий біль) та зниження температури.',
-    usage: 'Дорослим — по 1 таблетці 3–4 рази на добу з інтервалом не менше 4 годин. Максимум 6 таблеток на добу.',
-    contraindications:
-      'Виразка шлунка, порушення згортання крові, ниркова або печінкова недостатність, вагітність (III триместр). Прочитайте інструкцію перед застосуванням.',
-    badges: ['Без рецепта'],
-    variantLabel: 'Упаковка',
-    variants: [
-      { id: '10', label: '10 таблеток', price: 45, inStock: true },
-      { id: '20', label: '20 таблеток', price: 78, oldPrice: 86, inStock: true },
+    description: [
+      {
+        heading: 'Про продукт',
+        paragraphs: [
+          'Магній бере участь у роботі нервової системи та скороченні м’язів. Вітамін B6 сприяє засвоєнню магнію. Комплекс зручно приймати курсами.',
+          'Харчова добавка не є лікарським засобом.',
+        ],
+      },
+      {
+        heading: 'Спосіб застосування',
+        bullets: ['1–2 таблетки на день під час їжі, запиваючи водою.'],
+      },
     ],
-    prescriptionRequired: false,
-    specs: [
-      { label: 'Діюча речовина', value: 'Ібупрофен 200 мг' },
-      { label: 'Форма випуску', value: 'Таблетки, вкриті оболонкою' },
-      { label: 'Відпуск', value: 'Без рецепта' },
-      { label: 'Термін придатності', value: '3 роки' },
-    ],
-    popularity: 90,
-    addedAt: '2025-09-05',
+    popularity: 66,
+    addedAt: '2026-04-01',
   },
   {
     slug: 'tonometr-avtomatychnyi',
     name: 'Тонометр автоматичний на плече',
-    brand: 'CardioCare',
+    brandSlug: 'cardiocare',
     category: 'medtekhnika',
-    kind: 'device',
     form: 'Пристрій',
-    image: '/images/tonometer.png',
-    summary: 'Точне вимірювання тиску й пульсу з пам’яттю на 2 користувачів.',
-    description:
-      'Автоматичний тонометр з манжетою на плече. Виявляє аритмію, зберігає результати для двох користувачів та показує класифікацію тиску за рекомендаціями ВООЗ.',
-    usage: 'Вимірювання — в спокійному стані, сидячи, після 5 хвилин відпочинку. Манжета на рівні серця.',
-    contraindications:
-      'Не призначений для дітей до 12 років. Перед змінами терапії порівнюйте показники з лікарем.',
-    badges: ['Гарантія 2 роки'],
-    variantLabel: 'Колір',
+    summary: 'Точне вимірювання тиску й пульсу вдома. Манжета на плече, пам’ять на 90 вимірювань.',
+    variantAxis: 'Комплектація',
     variants: [
-      { id: 'white', label: 'Білий', price: 1290, oldPrice: 1490, inStock: true },
-      { id: 'mint', label: 'М’ятний', price: 1290, oldPrice: 1490, inStock: true },
+      { id: 'tn-base', label: 'Базова', price: 1290, inStock: true },
+      { id: 'tn-adapter', label: 'З адаптером', price: 1460, inStock: true },
     ],
-    prescriptionRequired: false,
+    images: ['/images/tonometer.png', '/images/gallery/tonometer-2.png', '/images/gallery/tonometer-3.png'],
+    badges: ['Гарантія 2 роки'],
     specs: [
       { label: 'Тип', value: 'Автоматичний, на плече' },
-      { label: 'Пам’ять', value: '2 × 60 вимірювань' },
-      { label: 'Індикатор аритмії', value: 'Так' },
-      { label: 'Живлення', value: '4 × AA або адаптер' },
+      { label: 'Розмір манжети', value: '22–42 см' },
+      { label: 'Пам’ять', value: '90 вимірювань' },
+      { label: 'Живлення', value: '4 батарейки AAA' },
       { label: 'Гарантія', value: '2 роки' },
     ],
-    popularity: 93,
-    addedAt: '2026-01-21',
+    description: [
+      {
+        heading: 'Як користуватися',
+        paragraphs: [
+          'Манжету накладають на оголене плече на рівні серця. Перед вимірюванням сядьте спокійно, відпочиньте 5 хвилин і не розмовляйте.',
+        ],
+      },
+      {
+        heading: 'Коли звернутися до лікаря',
+        bullets: [
+          'Тиск вище 180/120 мм рт. ст. або нижче 90/60 мм рт. ст. з відчуттям слабкості.',
+          'Біль у грудях, задишка або запаморочення.',
+        ],
+      },
+    ],
+    popularity: 90,
+    addedAt: '2025-12-05',
   },
   {
-    slug: 'syrup-vid-kashlyu-dytyachyi',
-    name: 'Сироп від кашлю дитячий',
-    brand: 'Little Leaf',
-    category: 'dytiachi',
-    kind: 'medicine',
-    form: 'Сироп',
-    image: '/images/kids-syrup.png',
-    summary: 'Рослинний сироп з малиновим смаком для дітей від 3 років.',
-    description:
-      'Сироп на основі екстракту подорожника з м’яким смаком малини. Полегшує відходження мокротиння та заспокоює подразнення в горлі.',
-    usage: 'Діти 3–6 років — 5 мл 3 рази на добу. Діти 6–12 років — 10 мл 3 рази на добу. Користуйтеся дозувальною ложкою.',
-    contraindications:
-      'Дітям до 3 років не застосовувати. Не рекомендовано при цукровому діабеті без консультації лікаря.',
-    badges: ['Без рецепта'],
-    variantLabel: 'Об’єм',
+    slug: 'termometr-infrachervonyi',
+    name: 'Термометр інфрачервоний безконтактний',
+    brandSlug: 'cardiocare',
+    category: 'medtekhnika',
+    form: 'Пристрій',
+    summary: 'Вимірювання температури за секунду без контакту зі шкірою.',
+    variantAxis: 'Колір',
     variants: [
-      { id: '100', label: '100 мл', price: 189, inStock: true },
-      { id: '200', label: '200 мл', price: 292, oldPrice: 330, inStock: true },
+      { id: 'th-white', label: 'Білий', price: 890, inStock: true },
+      { id: 'th-teal', label: 'Бірюзовий', price: 920, oldPrice: 990, inStock: true },
     ],
-    prescriptionRequired: false,
+    images: ['/images/thermometer.png', '/images/gallery/thermometer-2.png', '/images/gallery/thermometer-3.png'],
+    badges: ['Без контакту'],
     specs: [
-      { label: 'Форма випуску', value: 'Сироп' },
-      { label: 'Вік', value: 'від 3 років' },
-      { label: 'Основа', value: 'Екстракт подорожника' },
-      { label: 'Дозувальна ложка', value: 'Входить у комплект' },
+      { label: 'Місце вимірювання', value: 'Лоб' },
+      { label: 'Час вимірювання', value: '1 секунда' },
+      { label: 'Пам’ять', value: '32 вимірювання' },
+      { label: 'Живлення', value: '2 батарейки AAA' },
     ],
-    popularity: 80,
-    addedAt: '2026-02-26',
+    description: [
+      {
+        heading: 'Про пристрій',
+        paragraphs: [
+          'Термометр вимірює температуру на відстані, тому не потребує контакту зі шкірою. Підходить для всієї родини, зокрема для дітей.',
+        ],
+      },
+      {
+        heading: 'Перед вимірюванням',
+        bullets: [
+          'Залишайте пристрій 15 хвилин у кімнаті, де вимірюєте температуру.',
+          'Не вимірюйте одразу після душу, сну або фізичних навантажень.',
+        ],
+      },
+    ],
+    popularity: 72,
+    addedAt: '2026-03-15',
+  },
+  {
+    slug: 'pulsoksymetr',
+    name: 'Пульсоксиметр на палець',
+    brandSlug: 'cardiocare',
+    category: 'medtekhnika',
+    form: 'Пристрій',
+    summary: 'Вимірює сатурацію крові та пульс за кілька секунд. OLED-дисплей, автоматичне вимкнення.',
+    variantAxis: 'Колір',
+    variants: [
+      { id: 'ox-white', label: 'Білий', price: 690, inStock: true },
+      { id: 'ox-teal', label: 'Бірюзовий', price: 690, inStock: true },
+    ],
+    images: ['/images/oximeter.png', '/images/gallery/oximeter-2.png', '/images/gallery/oximeter-3.png'],
+    badges: ['Новинка'],
+    specs: [
+      { label: 'Вимірювання', value: 'SpO₂ та пульс' },
+      { label: 'Дисплей', value: 'OLED' },
+      { label: 'Живлення', value: '2 батарейки AAA' },
+      { label: 'Вага', value: '45 г' },
+    ],
+    description: [
+      {
+        heading: 'Як користуватися',
+        paragraphs: [
+          'Вставте палець у затискач нігтем догори і зачекайте кілька секунд, поки показники стабілізуються. Руку під час вимірювання тримайте нерухомо.',
+        ],
+      },
+      {
+        heading: 'Коли звернутися до лікаря',
+        bullets: ['Сатурація стабільно нижча за 94%.', 'Задишка або відчуття нестачі повітря.'],
+      },
+    ],
+    popularity: 58,
+    addedAt: '2026-04-10',
+  },
+  {
+    slug: 'sirop-vid-kashlyu-dytyachyi',
+    name: 'Сироп від кашлю дитячий, малина',
+    brandSlug: 'littleleaf',
+    category: 'dytiachi',
+    form: 'Сироп',
+    summary: 'Для дітей від 3 років. Полегшує вологий кашель, має смак малини.',
+    variantAxis: 'Об’єм',
+    variants: [
+      { id: 'sr-100', label: '100 мл', price: 145, inStock: true },
+      { id: 'sr-200', label: '200 мл', price: 225, oldPrice: 260, inStock: true },
+    ],
+    images: ['/images/kids-syrup.png', '/images/gallery/kids-syrup-2.png', '/images/gallery/kids-syrup-3.png'],
+    badges: ['Для дітей'],
+    specs: [
+      { label: 'Вік', value: 'Від 3 років' },
+      { label: 'Смак', value: 'Малина' },
+      { label: 'Форма випуску', value: 'Сироп' },
+      { label: 'Рецепт', value: 'Не потрібен' },
+    ],
+    description: [
+      {
+        heading: 'Про продукт',
+        paragraphs: [
+          'Сироп полегшує вологий кашель і зручний у прийомі завдяки смаку малини. Мірний дозатор додається в упаковці.',
+        ],
+      },
+      {
+        heading: 'Спосіб застосування',
+        bullets: [
+          'Дітям від 3 до 6 років — 5 мл до 3 разів на добу.',
+          'Дітям від 6 років — 10 мл до 3 разів на добу.',
+        ],
+      },
+      {
+        heading: 'Застереження',
+        bullets: ['Перед застосуванням проконсультуйтеся з педіатром.', 'Не застосовувати при алергії на компоненти.'],
+      },
+    ],
+    popularity: 85,
+    addedAt: '2025-10-30',
+  },
+  {
+    slug: 'vitaminy-zhuvalky-dytyachi',
+    name: 'Вітамінні жувальні цукерки для дітей',
+    brandSlug: 'littleleaf',
+    category: 'dytiachi',
+    form: 'Жувальні',
+    summary: 'Комплекс вітамінів A, C, D і цинку зі смаком фруктів. Без штучних барвників.',
+    variantAxis: 'Упаковка',
+    variants: [
+      { id: 'gm-60', label: '60 шт', price: 275, inStock: true },
+      { id: 'gm-120', label: '120 шт', price: 480, oldPrice: 520, inStock: true },
+    ],
+    images: ['/images/kids-gummies.png', '/images/gallery/kids-gummies-2.png', '/images/gallery/kids-gummies-3.png'],
+    badges: ['Без барвників'],
+    specs: [
+      { label: 'Вік', value: 'Від 4 років' },
+      { label: 'Смак', value: 'Асорті фруктів' },
+      { label: 'Порція', value: '2 цукерки' },
+      { label: 'Тип', value: 'Харчова добавка' },
+    ],
+    description: [
+      {
+        heading: 'Про продукт',
+        paragraphs: [
+          'Вітамінні цукерки допомагають дітям отримати вітаміни щодня без капризів. Підходять для дітей від 4 років.',
+          'Харчова добавка не є лікарським засобом.',
+        ],
+      },
+      {
+        heading: 'Спосіб застосування',
+        bullets: ['Дітям від 4 років — 2 цукерки на день.'],
+      },
+    ],
+    popularity: 78,
+    addedAt: '2026-01-08',
+  },
+  {
+    slug: 'aspirator-nosovyi-dytyachyi',
+    name: 'Назальний аспіратор для немовлят',
+    brandSlug: 'littleleaf',
+    category: 'dytiachi',
+    form: 'Пристрій',
+    summary: 'Безпечно очищає носові ходи малюка. Силіконовий наконечник, легкий у миття.',
+    variantAxis: 'Комплект',
+    variants: [
+      { id: 'as-1', label: '1 шт', price: 210, inStock: true },
+      { id: 'as-2', label: '2 шт', price: 360, oldPrice: 420, inStock: true },
+    ],
+    images: [
+      '/images/nasal-aspirator.png',
+      '/images/gallery/nasal-aspirator-2.png',
+      '/images/gallery/nasal-aspirator-3.png',
+    ],
+    badges: [],
+    specs: [
+      { label: 'Матеріал', value: 'Медичний силікон' },
+      { label: 'Вік', value: 'Від народження' },
+      { label: 'Комплект', value: '1 або 2 шт' },
+    ],
+    description: [
+      {
+        heading: 'Як користуватися',
+        paragraphs: [
+          'Нахиліть голову малюка, обережно вставте наконечник у ніздрю і легко стисніть грушу. Повторіть для другої ніздрі.',
+        ],
+      },
+      {
+        heading: 'Догляд',
+        bullets: ['Після кожного використання промийте деталі теплою водою з милом.', 'Не кип’ятіть силіконовий наконечник.'],
+      },
+    ],
+    popularity: 64,
+    addedAt: '2025-09-18',
   },
 ]
-
-export const reviews: Review[] = [
-  {
-    id: 'r1',
-    productSlug: 'omega-3-1000',
-    author: 'Олена К.',
-    date: '2026-03-14',
-    rating: 5,
-    title: 'Капсули без запаху і легко ковтаються',
-    text: 'Беру третій місяць. Після першої упаковки стало помітно легше з концентрацією вдень. Доставка приїхала на наступний день.',
-    verifiedPurchase: true,
-  },
-  {
-    id: 'r2',
-    productSlug: 'omega-3-1000',
-    author: 'Максим Д.',
-    date: '2026-02-02',
-    rating: 4,
-    title: 'Хороше співвідношення ціни і якості',
-    text: 'Купував 120 капсул, вийшло вигідніше, ніж по 30. Мінус один — упаковка могла б бути компактнішою.',
-    verifiedPurchase: true,
-  },
-  {
-    id: 'r3',
-    productSlug: 'omega-3-1000',
-    author: 'Ірина П.',
-    date: '2025-12-21',
-    rating: 5,
-    title: 'Рекомендую',
-    text: 'Попросила фармацевта підказати варіант без запаху риби — отримала повну консультацію в чаті за пару хвилин.',
-    verifiedPurchase: true,
-  },
-  {
-    id: 'r4',
-    productSlug: 'tonometr-avtomatychnyi',
-    author: 'Андрій Л.',
-    date: '2026-04-02',
-    rating: 5,
-    title: 'Точний і простий',
-    text: 'Порівняв з показниками в поліклініці — відхилення мінімальні. Манжета зручна, пам’ять на двох користувачів дуже доречна в сім’ї.',
-    verifiedPurchase: true,
-  },
-  {
-    id: 'r5',
-    productSlug: 'tonometr-avtomatychnyi',
-    author: 'Тетяна Ш.',
-    date: '2026-01-11',
-    rating: 5,
-    title: 'Тихий і швидкий',
-    text: 'Вимірює за хвилину, майже без шуму. Інструкція українською, все зрозуміло навіть без підказок.',
-    verifiedPurchase: true,
-  },
-  {
-    id: 'r6',
-    productSlug: 'tonometr-avtomatychnyi',
-    author: 'Віктор Г.',
-    date: '2025-10-08',
-    rating: 4,
-    title: 'Добрий пристрій',
-    text: 'Працює стабільно вже пів року. Плюс — індикатор аритмії. Батарейки йдуть швидше, ніж очікувалося.',
-    verifiedPurchase: false,
-  },
-  {
-    id: 'r7',
-    productSlug: 'ibuprofen-200',
-    author: 'Оксана Р.',
-    date: '2026-03-27',
-    rating: 4,
-    title: 'Діє швидко',
-    text: 'Допомагає при головному болю за 30–40 хвилин. Упаковка зручна, таблетки не крошаться.',
-    verifiedPurchase: true,
-  },
-  {
-    id: 'r8',
-    productSlug: 'ibuprofen-200',
-    author: 'Денис В.',
-    date: '2026-01-19',
-    rating: 5,
-    title: 'Завжди в аптечці',
-    text: 'Беру 20 таблеток — вистачає на декілька застуд. Ціна нормальна, відправка швидка.',
-    verifiedPurchase: true,
-  },
-]
-
-export function formatUAH(amount: number) {
-  const digits = Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0')
-  return `${digits}\u00A0₴`
-}
-
-export function getCategory(slug: string) {
-  return categories.find((category) => category.slug === slug)
-}
-
-export function getProduct(slug: string) {
-  return products.find((product) => product.slug === slug)
-}
-
-export function getProductsByCategory(slug: CategorySlug) {
-  return products.filter((product) => product.category === slug)
-}
-
-export function getReviewsForProduct(slug: string) {
-  return reviews.filter((review) => review.productSlug === slug)
-}
-
-export function getReviewStats(slug: string) {
-  const productReviews = getReviewsForProduct(slug)
-  if (productReviews.length === 0) return null
-
-  const distribution = [5, 4, 3, 2, 1].map((stars) => {
-    const count = productReviews.filter((review) => review.rating === stars).length
-    return { stars, count, share: count / productReviews.length }
-  })
-  const average =
-    productReviews.reduce((sum, review) => sum + review.rating, 0) / productReviews.length
-
-  return { average, total: productReviews.length, distribution }
-}
-
-export function getMinPrice(product: Product) {
-  return Math.min(...product.variants.map((variant) => variant.price))
-}
-
-export function getVariant(product: Product, variantId: string) {
-  return product.variants.find((variant) => variant.id === variantId)
-}
-
-export function isProductInStock(product: Product) {
-  return product.variants.some((variant) => variant.inStock)
-}
-
-export function getDefaultVariant(product: Product) {
-  const inStock = product.variants.filter((variant) => variant.inStock)
-  const candidates = inStock.length > 0 ? inStock : product.variants
-  return candidates.reduce((cheapest, variant) =>
-    variant.price < cheapest.price ? variant : cheapest,
-  )
-}

@@ -1,71 +1,52 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Inter, Manrope } from 'next/font/google'
+import { Geist, Geist_Mono } from 'next/font/google'
+import { CartToast } from '@/components/cart-toast'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { siteConfig } from '@/lib/site'
 import './globals.css'
 
-const manrope = Manrope({
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-manrope',
-  display: 'swap',
-})
-
-const inter = Inter({
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-inter',
-  display: 'swap',
-})
+const geistSans = Geist({ subsets: ['latin', 'cyrillic'], variable: '--font-sans' })
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: 'Pills — ліки, БАДи та медтехніка з доставкою по Україні',
+    default: 'Pills: ліки, вітаміни та медтехніка з доставкою по Україні',
     template: '%s · Pills',
   },
-  description:
-    'Оригінальні ліки, вітаміни та медичні пристрої з швидкою доставкою по Україні. Консультація фармацевта та зручне оформлення в один крок.',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  openGraph: {
+    type: 'website',
+    locale: 'uk_UA',
+    siteName: siteConfig.name,
+    description: siteConfig.description,
   },
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light',
   themeColor: '#0b7a6e',
+  width: 'device-width',
+  initialScale: 1,
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uk" className={`${manrope.variable} ${inter.variable} bg-background`}>
-      <body className="font-sans antialiased">
+    <html lang="uk" className={`${geistSans.variable} ${geistMono.variable} bg-background`}>
+      <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-primary-foreground"
         >
           Перейти до вмісту
         </a>
         <SiteHeader />
-        <main id="main">{children}</main>
+        <main id="main" className="min-h-[60dvh]">
+          {children}
+        </main>
         <SiteFooter />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        <CartToast />
       </body>
     </html>
   )

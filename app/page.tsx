@@ -1,69 +1,81 @@
-import { ArrowRight } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Benefits } from '@/components/home/benefits'
+import { BrandStrip } from '@/components/home/brand-strip'
 import { CategoryTiles } from '@/components/home/category-tiles'
 import { Hero } from '@/components/home/hero'
-import { ProductCard } from '@/components/product-card'
-import { primaryButton } from '@/lib/styles'
-import { products } from '@/lib/products'
+import { PharmacistCta } from '@/components/home/pharmacist-cta'
+import { JsonLd } from '@/components/json-ld'
+import { ProductGrid } from '@/components/product-grid'
+import { SectionHeading } from '@/components/section-heading'
+import { getHitProducts, getSaleProducts } from '@/lib/catalog'
+import { organizationJsonLd, websiteJsonLd } from '@/lib/schema'
+
+export const metadata: Metadata = {
+  title: 'Ліки, вітаміни та медтехніка з доставкою по Україні',
+  alternates: { canonical: '/' },
+}
 
 export default function HomePage() {
-  const bestsellers = [...products]
-    .sort((a, b) => b.popularity - a.popularity)
-    .slice(0, 4)
+  const hits = getHitProducts(4)
+  const sale = getSaleProducts(4)
 
   return (
-    <div className="flex flex-col gap-20 pb-20 lg:gap-28">
+    <>
       <Hero />
-      <CategoryTiles />
 
-      <section aria-labelledby="bestsellers-heading" className="mx-auto w-full max-w-7xl px-4 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <h2 id="bestsellers-heading" className="font-display text-2xl font-bold sm:text-3xl">
-              Популярне цього тижня
-            </h2>
-            <p className="text-muted-foreground">Те, що найчастіше обирають наші покупці</p>
-          </div>
-          <Link
-            href="/catalog/all"
-            className="inline-flex items-center gap-1.5 rounded-full text-sm font-semibold text-primary hover:underline underline-offset-4 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
-          >
-            Весь каталог
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
+      <div className="mx-auto flex max-w-7xl flex-col gap-20 px-4 pb-20 lg:px-8">
+        <section aria-labelledby="categories-title" className="flex flex-col gap-8">
+          <SectionHeading id="categories-title" title="Категорії" description="Оберіть розділ або перегляньте весь каталог." />
+          <CategoryTiles />
+        </section>
 
-        <ul className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {bestsellers.map((product) => (
-            <li key={product.slug}>
-              <ProductCard product={product} />
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section aria-labelledby="hits-title" className="flex flex-col gap-8">
+          <SectionHeading
+            id="hits-title"
+            title="Хіти продажів"
+            description="Товари, які найчастіше замовляють наші клієнти."
+            action={
+              <Link
+                href="/catalog/all"
+                className="rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+              >
+                Усі товари
+              </Link>
+            }
+          />
+          <ProductGrid products={hits} className="lg:grid-cols-4" />
+        </section>
 
-      <Benefits />
+        {sale.length > 0 && (
+          <section aria-labelledby="sale-title" className="flex flex-col gap-8">
+            <SectionHeading
+              id="sale-title"
+              title="Знижки цього тижня"
+              action={
+                <Link
+                  href="/catalog/all?sale=1"
+                  className="rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
+                >
+                  Усі знижки
+                </Link>
+              }
+            />
+            <ProductGrid products={sale} className="lg:grid-cols-4" />
+          </section>
+        )}
 
-      <section aria-labelledby="cta-heading" className="mx-auto w-full max-w-7xl px-4 lg:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-4xl bg-primary px-8 py-10 text-primary-foreground sm:flex-row sm:items-center lg:px-14 lg:py-14">
-          <div className="flex max-w-xl flex-col gap-3">
-            <h2 id="cta-heading" className="font-display text-3xl font-extrabold sm:text-4xl">
-              Оформіть замовлення в один крок
-            </h2>
-            <p className="text-primary-foreground/85">
-              Контакти, доставка й оплата на одній сторінці. Замовлення з доставкою сьогодні.
-            </p>
-          </div>
-          <Link
-            href="/checkout"
-            className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-card px-6 font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-accent/60 focus-visible:outline-none"
-          >
-            До кошика
-            <ArrowRight className="size-5" aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
-    </div>
+        <section aria-labelledby="brands-title" className="flex flex-col gap-8">
+          <SectionHeading id="brands-title" title="Бренди" description="Перевірені виробники, з якими ми працюємо." />
+          <BrandStrip />
+        </section>
+
+        <Benefits />
+        <PharmacistCta />
+      </div>
+
+      <JsonLd data={organizationJsonLd()} />
+      <JsonLd data={websiteJsonLd()} />
+    </>
   )
 }

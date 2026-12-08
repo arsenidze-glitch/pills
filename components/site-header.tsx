@@ -3,10 +3,11 @@
 import { Search, ShoppingBag } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useId } from 'react'
+import { type ReactNode, useId } from 'react'
+import { CategoryIcon } from '@/components/category-icon'
 import { PillMark } from '@/components/pill-mark'
+import { categories } from '@/lib/categories'
 import { getCartCount, useCartLines } from '@/lib/cart'
-import { categories } from '@/lib/products'
 import { cn } from '@/lib/utils'
 
 function SearchForm({ className }: { className?: string }) {
@@ -36,17 +37,7 @@ function SearchForm({ className }: { className?: string }) {
   )
 }
 
-function CategoryChip({
-  href,
-  label,
-  icon: Icon,
-  active,
-}: {
-  href: string
-  label: string
-  icon?: React.ComponentType<{ className?: string }>
-  active: boolean
-}) {
+function CategoryChip({ href, label, icon, active }: { href: string; label: string; icon?: ReactNode; active: boolean }) {
   return (
     <Link
       href={href}
@@ -58,7 +49,7 @@ function CategoryChip({
           : 'border-border bg-card text-foreground hover:border-primary hover:text-primary',
       )}
     >
-      {Icon && <Icon className="size-4" aria-hidden="true" />}
+      {icon}
       {label}
     </Link>
   )
@@ -94,7 +85,9 @@ export function SiteHeader() {
             aria-label={`Кошик, товарів: ${itemCount}`}
             className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none"
           >
-            <ShoppingBag className="size-5" aria-hidden="true" />
+            <span data-cart-icon className="inline-flex">
+              <ShoppingBag className="size-5" aria-hidden="true" />
+            </span>
             <span className="hidden sm:inline">Кошик</span>
             <span
               aria-hidden="true"
@@ -113,18 +106,14 @@ export function SiteHeader() {
       <nav aria-label="Категорії товарів" className="border-t border-border">
         <ul className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] lg:px-8 [&::-webkit-scrollbar]:hidden">
           <li>
-            <CategoryChip
-              href="/catalog/all"
-              label="Усі товари"
-              active={pathname === '/catalog/all'}
-            />
+            <CategoryChip href="/catalog/all" label="Усі товари" active={pathname === '/catalog/all'} />
           </li>
           {categories.map((category) => (
             <li key={category.slug}>
               <CategoryChip
                 href={`/catalog/${category.slug}`}
                 label={category.title}
-                icon={category.icon}
+                icon={<CategoryIcon slug={category.slug} className="size-4" />}
                 active={pathname === `/catalog/${category.slug}`}
               />
             </li>
