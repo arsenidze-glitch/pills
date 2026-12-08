@@ -64,15 +64,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
       />
 
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-        <div className="relative aspect-square overflow-hidden rounded-4xl bg-muted lg:sticky lg:top-44 lg:self-start">
-          <Image
-            src={product.image}
-            alt={`${product.name}, ${product.form.toLowerCase()}`}
-            fill
-            priority
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
-          />
+        <div className="lg:sticky lg:top-44 lg:self-start">
+          <div className="relative aspect-square overflow-hidden rounded-4xl bg-muted">
+            <Image
+              src={product.image}
+              alt={`${product.name}, ${product.form.toLowerCase()}`}
+              fill
+              priority
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
         </div>
 
         <div className="flex flex-col gap-6">

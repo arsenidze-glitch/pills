@@ -352,11 +352,8 @@ export const reviews: Review[] = [
 ]
 
 export function formatUAH(amount: number) {
-  return new Intl.NumberFormat('uk-UA', {
-    style: 'currency',
-    currency: 'UAH',
-    maximumFractionDigits: 0,
-  }).format(amount)
+  const digits = Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0')
+  return `${digits}\u00A0₴`
 }
 
 export function getCategory(slug: string) {
