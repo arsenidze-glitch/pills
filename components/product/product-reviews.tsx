@@ -1,82 +1,105 @@
+import { Star } from 'lucide-react'
+import { Pagination } from '@/components/pagination'
 import { Rating } from '@/components/rating'
-import { type getReviewStats, type Review } from '@/lib/products'
+import { ReviewForm } from '@/components/product/review-form'
+import { formatReviewDate } from '@/lib/format'
+import { getProductRating, getProductReviews, getRatingDistribution } from '@/lib/reviews'
+import { cn } from '@/lib/utils'
 
-type ReviewStats = NonNullable<ReturnType<typeof getReviewStats>>
+const REVIEWS_PER_PAGE = 4
+
+function StarRow({ value }: { value: number }) {
+  return (
+    <span className="flex gap-0.5" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, index) => (
+        <Star key={index} className={cn('size-3.5', index < value ? 'fill-accent text-accent' : 'text-border')} />
+      ))}
+    </span>
+  )
+}
 
 type ProductReviewsProps = {
-  stats: ReviewStats | null
-  reviews: Review[]
+  productSlug: string
+  productName: string
+  page: number
 }
 
-function formatReviewDate(date: string) {
-  return new Date(date).toLocaleDateString('uk-UA', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
+export function ProductReviews({ productSlug, productName, page }: ProductReviewsProps) {
+  const reviews = [...getProductReviews(productSlug)].sort((a, b) => b.date.localeCompare(a.date))
+  const rating = getProductRating(productSlug)
+  const distribution = getRatingDistribution(reviews)
+  const pageCount = Math.max(1, Math.ceil(reviews.length / REVIEWS_PER_PAGE))
+  const currentPage = Math.min(page, pageCount)
+  const visibleReviews = reviews.slice((currentPage - 1) * REVIEWS_PER_PAGE, currentPage * REVIEWS_PER_PAGE)
 
-export function ProductReviews({ stats, reviews }: ProductReviewsProps) {
   return (
-    <section aria-labelledby="reviews-heading" className="flex flex-col gap-8">
-      <h2 id="reviews-heading" className="font-display text-2xl font-bold sm:text-3xl">
-        Відгуки покупців
-      </h2>
-
-      {stats ? (
-        <div className="grid gap-8 md:grid-cols-[220px_1fr] md:gap-12">
-          <div className="flex flex-col gap-2">
-            <p className="font-display text-5xl font-extrabold tabular-nums">{stats.average.toFixed(1)}</p>
-            <Rating value={stats.average} />
-            <p className="text-sm text-muted-foreground">на основі {stats.total} відгуків</p>
-          </div>
-
-          <ul className="flex flex-col gap-2.5" aria-label="Розподіл оцінок">
-            {stats.distribution.map((row) => (
-              <li
-                key={row.stars}
-                className="grid grid-cols-[4.5rem_1fr_2rem] items-center gap-3 text-sm"
-              >
-                <span className="text-muted-foreground">{row.stars} зірок</span>
-                <span className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                  <span
-                    className="block h-full rounded-full bg-accent"
-                    style={{ width: `${row.share * 100}%` }}
-                  />
-                </span>
-                <span className="text-right tabular-nums">{row.count}</span>
-              </li>
-            ))}
-          </ul>
+    <section id="reviews" aria-labelledby="reviews-title" className="grid scroll-mt-44 gap-10 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <h2 id="reviews-title" className="font-display text-2xl font-bold text-foreground">
+            Відгуки покупців
+          </h2>
+          {rating.count > 0 && (
+            <p className="font-display text-5xl font-extrabold text-foreground tabular-nums">{rating.value.toFixed(1)}</p>
+          )}
+          <Rating value={rating.value} count={rating.count} />
         </div>
-      ) : (
-        <p className="rounded-3xl border border-dashed border-border p-8 text-center text-muted-foreground">
-          Ще немає відгуків про цей товар. Ваш відгук після покупки може стати першим.
-        </p>
-      )}
 
-      {reviews.length > 0 && (
-        <ul className="grid gap-4 md:grid-cols-2">
-          {reviews.map((review) => (
-            <li key={review.id}>
-              <article className="flex h-full flex-col gap-3 rounded-3xl border border-border bg-card p-6">
-                <Rating value={review.rating} />
-                <h3 className="font-display text-base font-bold">{review.title}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{review.text}</p>
-                <footer className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-xs text-muted-foreground">
-                  <span className="font-semibold text-foreground">{review.author}</span>
-                  <time dateTime={review.date}>{formatReviewDate(review.date)}</time>
-                  {review.verifiedPurchase && (
-                    <span className="rounded-full bg-secondary px-2.5 py-1 font-semibold text-primary">
-                      Перевірена покупка
-                    </span>
-                  )}
-                </footer>
-              </article>
+        <ul aria-label="Розподіл оцінок" className="flex flex-col gap-2">
+          {distribution.map((row) => (
+            <li key={row.star} className="flex items-center gap-3 text-sm">
+              <span className="w-4 text-right tabular-nums text-muted-foreground">{row.star}</span>
+              <span aria-hidden="true" className="relative h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                <span className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${row.share}%` }} />
+              </span>
+              <span className="w-8 text-right tabular-nums text-muted-foreground">{row.count}</span>
             </li>
           ))}
         </ul>
-      )}
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-8">
+        <ul className="flex flex-col gap-6">
+          {visibleReviews.map((review) => (
+            <li key={review.id} className="flex flex-col gap-3 border-b border-border pb-6 last:border-b-0">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-9 items-center justify-center rounded-full bg-secondary text-sm font-bold text-primary"
+                  >
+                    {review.author.charAt(0)}
+                  </span>
+                  <div className="flex flex-col">
+                    <p className="text-sm font-semibold text-foreground">{review.author}</p>
+                    {review.verifiedPurchase && <p className="text-xs text-primary">Покупець перевірений</p>}
+                  </div>
+                </div>
+                <time dateTime={review.date} className="text-xs text-muted-foreground">
+                  {formatReviewDate(review.date)}
+                </time>
+              </div>
+              <div className="flex items-center gap-2">
+                <StarRow value={review.rating} />
+                <span className="sr-only">Оцінка {review.rating} з 5</span>
+              </div>
+              <h3 className="font-semibold text-foreground">{review.title}</h3>
+              <p className="leading-relaxed text-muted-foreground">{review.body}</p>
+            </li>
+          ))}
+        </ul>
+
+        <Pagination
+          basePath={`/product/${productSlug}`}
+          params={{}}
+          page={currentPage}
+          pageCount={pageCount}
+          param="reviews"
+          hash="#reviews"
+        />
+
+        <ReviewForm productName={productName} />
+      </div>
     </section>
   )
 }

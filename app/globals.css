@@ -35,30 +35,30 @@
 }
 
 /*
- * Pills brand: "clinical paper" neutrals, deep medical teal as the single
- * primary, and a warm coral reserved for discounts and highlights.
+ * Pills brand: sand paper background, deep ink navy as the single primary,
+ * and a sky-blue accent for discounts and highlights.
  */
 :root {
   color-scheme: light;
   --radius: 1rem;
-  --background: #f4f7f5;
-  --foreground: #0e2b28;
-  --card: #ffffff;
-  --card-foreground: #0e2b28;
-  --popover: #ffffff;
-  --popover-foreground: #0e2b28;
-  --primary: #0b7a6e;
+  --background: #f5efe4;
+  --foreground: #13233d;
+  --card: #fffdf8;
+  --card-foreground: #13233d;
+  --popover: #fffdf8;
+  --popover-foreground: #13233d;
+  --primary: #1b3560;
   --primary-foreground: #ffffff;
-  --secondary: #e4efeb;
-  --secondary-foreground: #0e2b28;
-  --muted: #e9f0ed;
-  --muted-foreground: #58706b;
-  --accent: #ff7a4d;
-  --accent-foreground: #0e2b28;
-  --destructive: #c2412d;
-  --border: #d5e3de;
-  --input: #d5e3de;
-  --ring: #0b7a6e;
+  --secondary: #ebe3d3;
+  --secondary-foreground: #13233d;
+  --muted: #efe8d9;
+  --muted-foreground: #5b6679;
+  --accent: #8ccbf0;
+  --accent-foreground: #13233d;
+  --destructive: #b8412f;
+  --border: #e2d8c4;
+  --input: #e2d8c4;
+  --ring: #1b3560;
 }
 
 @layer base {
